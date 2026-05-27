@@ -1,0 +1,99 @@
+---
+
+## TRIPS SCREEN — EXPANDED
+
+Rename to "Trips" or "Minha Viagem" — this is the full trip planning hub.
+
+### Three Main Tabs
+
+**Tab 1: Discover**
+AI-curated and community itineraries for the current city.
+
+Itinerary cards show:
+- Cover photo (full-bleed, 16:9)
+- Title + city name
+- Duration badge (Half-day / Full-day / 2 days / Weekend)
+- Theme tags: Family · Gastronomy · Adventure · Culture · Beach · Nightlife
+- Number of stops + total walking distance
+- Created by: "Souvi AI" or "@username"
+- Save / Like buttons
+- Difficulty level: Easy / Moderate / Active
+
+Filter bar: [All] [Half-day] [Full-day] [Family] [Adventure] [Gastronomy]
+
+**Tab 2: My Trips**
+User's personal trip planning workspace.
+
+"New Trip" button → opens trip builder:
+1. Trip name + destination city
+2. Date range (calendar picker)
+3. Travel style: Solo / Couple / Family / Group
+4. Activities of interest (multi-select chips)
+5. Budget level: $ / $$ / $$$
+6. "Generate with AI" → Souvi creates full itinerary
+   OR "Build manually" → drag-and-drop day builder
+
+Trip Card in list shows:
+- Trip name + destination
+- Date range + countdown ("In 12 days!")
+- Progress bar: % of stops planned
+- Packing list completion badge
+- Collaborators avatars (if shared trip)
+- Status: Planning / Active / Completed
+
+**Tab 3: Completed**
+Archive of past trips with photo memories and stats.
+
+Each completed trip shows:
+- Photo grid (user-uploaded during trip)
+- Places visited count + km walked
+- Total spent (if budget tracker used)
+- Reviews written
+- Badges earned during trip
+
+### Trip Detail Screen (for any selected trip)
+
+**Header**
+- Cover photo (user-set or auto-selected from first stop)
+- Trip name + city + date range
+- Share button (generate shareable link) + Collaborators button
+- Countdown chip: "Starts in X days" / "Day 2 of 5" / "Completed"
+
+**Day-by-Day Timeline**
+Each day expandable:
+- Day header: "Dia 1 — Segunda, 14 Jul" + weather forecast for that day
+- Stop cards in sequence:
+  - Number badge (1, 2, 3...)
+  - Place photo + name + category
+  - Recommended time: "1h30"
+  - Opening hours + open/closed status
+  - Distance from previous stop + walk time
+  - [Navigate] button → Google Maps
+  - Notes field (user can add personal notes per stop)
+  - Photo upload slot
+- Between stops: transport card (walk 12min / Uber ~8min / Bus line 020)
+- "Add stop" button between any two stops
+
+**Trip Stats Bar**
+Sticky at bottom of trip detail:
+- Total stops | Total km | Estimated time | Budget used
+
+**Collaboration Features**
+- Invite by username or link
+- Real-time sync: all collaborators see changes live (Supabase Realtime)
+- Comments per stop (like a group chat for each place)
+- Voting: each collaborator can vote on suggested stops (👍👎)
+- Role: Owner / Editor / Viewer
+
+**Smart Suggestions Panel**
+Slide-up panel with:
+- "You have 2h free between stop 3 and 4 — want to add something nearby?"
+- "Stop 5 opens at 14:00 — you'll arrive at 12:00. Suggest nearby lunch?"
+- "Rain forecast at 15:00 on Day 2 — move outdoor stops to morning?"
+- "Stop 2 and 4 are very close — consider swapping order to save 20min"
+
+**Export Options**
+- Export as PDF itinerary (shareable travel document)
+- Export to Google Calendar (one event per stop)
+- Share as Instagram story cards (visual stop-by-stop format)
+- Print-friendly version

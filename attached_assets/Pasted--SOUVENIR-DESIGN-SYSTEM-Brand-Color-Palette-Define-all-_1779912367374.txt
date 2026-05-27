@@ -1,0 +1,171 @@
+---
+
+## SOUVENIR DESIGN SYSTEM
+
+### Brand Color Palette
+
+Define all colors as CSS custom properties in a theme provider.
+Use React Native's Appearance API + a ThemeContext to switch themes.
+
+```javascript
+// theme/colors.ts
+
+export const SouvenirColors = {
+  // Azul — primary brand
+  blue: {
+    primary:  '#1A5FA8',
+    deep:     '#0B3566',
+    light:    '#5B9FD8',
+    surface:  '#E8F1FA',
+    muted:    '#dde3f0',
+  },
+  // Amarelo — accent / CTA / active states
+  yellow: {
+    primary:  '#F5C800',
+    deep:     '#C9A000',
+    surface:  '#FEF3B0',
+  },
+  // Verde — success / open / nature / confirmação
+  green: {
+    primary:  '#2D9E5F',
+    deep:     '#1A6B3E',
+    surface:  '#D4F5E4',
+  },
+  // Preto / dark backgrounds
+  black: {
+    pure:     '#0F1923',
+    surface:  '#1A2A3A',
+    card:     '#243347',
+    muted:    '#2E4259',
+  },
+  // Branco / light backgrounds
+  white: {
+    pure:     '#FFFFFF',
+    off:      '#F5F7FA',
+    surface:  '#EEF2F8',
+    muted:    '#DDE3F0',
+  },
+  // Semantic
+  error:    '#E53E3E',
+  warning:  '#F5C800',  // reuse yellow
+  success:  '#2D9E5F',  // reuse green
+  info:     '#1A5FA8',  // reuse blue
+};
+```
+
+### Light Theme Token Map
+
+```javascript
+export const lightTheme = {
+  background:       SouvenirColors.white.off,       // #F5F7FA
+  surface:          SouvenirColors.white.pure,       // #FFFFFF
+  cardBg:           SouvenirColors.white.pure,
+  headerBg:         SouvenirColors.blue.primary,     // #1A5FA8
+  headerText:       '#FFFFFF',
+  navbarBg:         SouvenirColors.white.pure,
+  navbarActive:     SouvenirColors.blue.primary,
+  navbarInactive:   '#AABBD0',
+  navDot:           SouvenirColors.blue.primary,
+  primary:          SouvenirColors.blue.primary,
+  accent:           SouvenirColors.yellow.primary,
+  accentText:       SouvenirColors.black.pure,
+  success:          SouvenirColors.green.primary,
+  border:           SouvenirColors.white.muted,
+  textPrimary:      SouvenirColors.black.pure,       // #0F1923
+  textSecondary:    '#4A6580',
+  textMuted:        '#7A93AA',
+  badgeOpen:        { bg: '#D4F5E4', text: '#1A6B3E' },
+  badgeClosed:      { bg: '#FEE2E2', text: '#B91C1C' },
+  badgeFeatured:    { bg: '#FEF3B0', text: '#854D0E' },
+  shadow:           'rgba(0,0,0,0.06)',
+  mapStyle:         'default',
+};
+```
+
+### Dark Theme Token Map
+
+```javascript
+export const darkTheme = {
+  background:       SouvenirColors.black.pure,       // #0F1923
+  surface:          SouvenirColors.black.surface,    // #1A2A3A
+  cardBg:           SouvenirColors.black.card,       // #243347
+  headerBg:         SouvenirColors.black.deep,       // #0B3566 (darker blue header)
+  headerText:       '#FFFFFF',
+  navbarBg:         SouvenirColors.black.surface,
+  navbarActive:     SouvenirColors.yellow.primary,   // amarelo ativo no dark
+  navbarInactive:   '#4A7098',
+  navDot:           SouvenirColors.yellow.primary,
+  primary:          SouvenirColors.blue.light,       // #5B9FD8 (lighter blue em dark)
+  accent:           SouvenirColors.yellow.primary,
+  accentText:       SouvenirColors.black.pure,
+  success:          '#4ADE80',
+  border:           SouvenirColors.black.muted,      // #2E4259
+  textPrimary:      '#E8F1FA',
+  textSecondary:    '#8AABCC',
+  textMuted:        '#4A7098',
+  badgeOpen:        { bg: '#14532D', text: '#86EFAC' },
+  badgeClosed:      { bg: '#7F1D1D', text: '#FCA5A5' },
+  badgeFeatured:    { bg: '#422006', text: '#FDE047' },
+  shadow:           'rgba(0,0,0,0.3)',
+  mapStyle:         'dark',  // use Google Maps dark style JSON
+};
+```
+
+### Theme Context & Switcher
+
+```javascript
+// Implement ThemeContext with 3 modes:
+// - 'light'  → always lightTheme
+// - 'dark'   → always darkTheme
+// - 'system' → follows device Appearance (default)
+
+import { useColorScheme } from 'react-native';
+
+const ThemeContext = createContext();
+
+export function ThemeProvider({ children }) {
+  const deviceScheme = useColorScheme();
+  const [mode, setMode] = useState('system'); // 'light' | 'dark' | 'system'
+  const activeTheme = mode === 'system'
+    ? (deviceScheme === 'dark' ? darkTheme : lightTheme)
+    : (mode === 'dark' ? darkTheme : lightTheme);
+  return (
+    <ThemeContext.Provider value={{ theme: activeTheme, mode, setMode }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+```
+
+### Typography Scale
+
+```javascript
+export const typography = {
+  fontDisplay:  'PlayfairDisplay_700Bold',  // headings, hero titles
+  fontBody:     'DMSans_400Regular',        // body text, descriptions
+  fontMedium:   'DMSans_500Medium',         // labels, subtitles
+  fontMono:     'DMSans_400Regular',        // prices, distances, codes
+
+  // Size scale
+  h1: { fontSize: 28, lineHeight: 34, fontFamily: 'fontDisplay' },
+  h2: { fontSize: 22, lineHeight: 28, fontFamily: 'fontDisplay' },
+  h3: { fontSize: 18, lineHeight: 24, fontFamily: 'fontMedium' },
+  h4: { fontSize: 16, lineHeight: 22, fontFamily: 'fontMedium' },
+  body: { fontSize: 14, lineHeight: 22, fontFamily: 'fontBody' },
+  small: { fontSize: 12, lineHeight: 18, fontFamily: 'fontBody' },
+  label: { fontSize: 11, lineHeight: 16, fontFamily: 'fontMedium' },
+  price: { fontSize: 15, lineHeight: 20, fontFamily: 'fontMono' },
+};
+```
+
+### Component Styling Rules
+
+- All cards: borderRadius 16, border 0.5px theme.border, bg theme.cardBg
+- Primary buttons: bg theme.primary, text white, borderRadius 12, height 48
+- Accent/CTA buttons (e.g. "Start route"): bg theme.accent, 
+  text theme.accentText (#0F1923 — legível em amarelo), borderRadius 12
+- Pills / badges: borderRadius 20, padding 3px 10px, fontSize 11
+- Active navbar item: color theme.navbarActive + 3px dot indicator below
+- Map: switches between standard and dark JSON style based on theme
+- Status bar: light-content on blue/dark headers, dark-content on white headers
+- Haptic feedback: light impact on card tap, medium on CTA buttons

@@ -10,31 +10,40 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MapContainer } from "@/components/MapContainer";
-import { useColors } from "@/hooks/useColors";
+import { useApp } from "@/context/AppContext";
 import {
-  CURRENT_CITY,
+  CURRENT_CITY_STATE,
   Place,
   mockPlaces,
+  mockWeather,
 } from "@/data/mockData";
+import { useColors } from "@/hooks/useColors";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-const FILTERS = ["All", "Beaches", "Sights", "History", "Nature", "Events", "Food"];
+const FILTERS = [
+  { label: "Todos", icon: "grid" },
+  { label: "Praias", icon: "sun" },
+  { label: "Histórico", icon: "book" },
+  { label: "Natureza", icon: "wind" },
+  { label: "Museus", icon: "layers" },
+  { label: "Compras", icon: "shopping-bag" },
+];
 
 const categoryFilter: Record<string, string[]> = {
-  All: [],
-  Beaches: ["Beach"],
-  Sights: ["Landmark"],
-  History: ["Historic"],
-  Nature: ["Nature"],
-  Events: [],
-  Food: [],
+  Todos: [],
+  Praias: ["Beach"],
+  Histórico: ["Historic"],
+  Natureza: ["Nature"],
+  Museus: ["Museum", "Culture"],
+  Compras: ["Shopping"],
 };
 
 const imageMap: Record<string, any> = {
@@ -57,20 +66,24 @@ const pinColors: Record<string, string> = {
 export default function ExploreScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const { visitPlace } = useApp();
+  const [selectedFilter, setSelectedFilter] = useState("Todos");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
   const sheetAnim = useRef(new Animated.Value(0)).current;
 
   const topPad = Platform.OS === "web" ? Math.max(insets.top, 67) : insets.top;
   const tabBarPad = Platform.OS === "web" ? 84 : 60;
 
-  const filteredPlaces =
-    selectedFilter === "All"
-      ? mockPlaces
-      : mockPlaces.filter((p) => {
-          const cats = categoryFilter[selectedFilter];
-          return cats.length === 0 || cats.includes(p.category);
-        });
+  const filteredPlaces = mockPlaces.filter((p) => {
+    const cats = categoryFilter[selectedFilter] ?? [];
+    const matchesCat = cats.length === 0 || cats.includes(p.category);
+    const matchesSearch =
+      searchQuery.trim() === "" ||
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesCat && matchesSearch;
+  });
 
   const selectPlace = (place: Place) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -95,9 +108,14 @@ export default function ExploreScreen() {
     Linking.openURL(url);
   };
 
+  const handleVisit = (place: Place) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    visitPlace(place.id);
+  };
+
   const previewTranslate = sheetAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [200, 0],
+    outputRange: [240, 0],
   });
 
   return (
@@ -113,50 +131,81 @@ export default function ExploreScreen() {
         }))}
       />
 
-      {/* Filter Pills */}
+      {/* Search bar overlay */}
       <View
         style={[
-          styles.filtersWrapper,
-          { top: topPad + 12 },
+          styles.searchBar,
+          {
+            top: topPad + 10,
+            backgroundColor: colors.card,
+            shadowColor: "#000",
+          },
         ]}
       >
+        <Feather name="map-pin" size={14} color={colors.primary} />
+        <Text style={[styles.cityLabel, { color: colors.mutedForeground }]}>
+          {CURRENT_CITY_STATE}
+        </Text>
+        <View style={[styles.searchDivider, { backgroundColor: colors.border }]} />
+        <Feather name="search" size={14} color={colors.mutedForeground} />
+        <TextInput
+          style={[styles.searchInput, { color: colors.foreground }]}
+          placeholder="Buscar lugares..."
+          placeholderTextColor={colors.mutedForeground}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setSearchQuery("")}>
+            <Feather name="x" size={14} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Filter Pills */}
+      <View style={[styles.filtersWrapper, { top: topPad + 62 }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filters}
         >
-          {FILTERS.map((f) => (
-            <TouchableOpacity
-              key={f}
-              style={[
-                styles.filterPill,
-                {
-                  backgroundColor:
-                    selectedFilter === f ? colors.primary : colors.card,
-                  shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.12,
-                  shadowRadius: 6,
-                  elevation: 3,
-                },
-              ]}
-              onPress={() => {
-                Haptics.selectionAsync();
-                setSelectedFilter(f);
-              }}
-            >
-              <Text
+          {FILTERS.map((f) => {
+            const active = selectedFilter === f.label;
+            return (
+              <TouchableOpacity
+                key={f.label}
                 style={[
-                  styles.filterText,
+                  styles.filterPill,
                   {
-                    color: selectedFilter === f ? "#fff" : colors.foreground,
+                    backgroundColor: active ? colors.primary : colors.card,
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.12,
+                    shadowRadius: 6,
+                    elevation: 3,
                   },
                 ]}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setSelectedFilter(f.label);
+                }}
               >
-                {f}
-              </Text>
-            </TouchableOpacity>
-          ))}
+                <Feather
+                  name={f.icon as any}
+                  size={12}
+                  color={active ? "#fff" : colors.mutedForeground}
+                />
+                <Text
+                  style={[
+                    styles.filterText,
+                    { color: active ? "#fff" : colors.foreground },
+                  ]}
+                >
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
 
@@ -174,7 +223,7 @@ export default function ExploreScreen() {
               shadowOpacity: 0.12,
               shadowRadius: 16,
               elevation: 8,
-              borderRadius: colors.radius,
+              borderRadius: 20,
             },
           ]}
         >
@@ -184,7 +233,7 @@ export default function ExploreScreen() {
           <View style={styles.previewContent}>
             <Image
               source={imageMap[selectedPlace.image] || imageMap.ponta_negra}
-              style={[styles.previewImage, { borderRadius: 12 }]}
+              style={styles.previewImage}
               resizeMode="cover"
             />
             <View style={styles.previewInfo}>
@@ -212,23 +261,23 @@ export default function ExploreScreen() {
                   ]}
                 />
                 <Text style={[styles.previewMetaText, { color: colors.mutedForeground }]}>
-                  {selectedPlace.openNow ? "Open" : "Closed"} · {selectedPlace.openUntil}
+                  {selectedPlace.openNow ? "Aberto" : "Fechado"} · {selectedPlace.openUntil}
                 </Text>
               </View>
               <View style={styles.previewBtns}>
                 <TouchableOpacity
-                  style={[styles.detailsBtn, { borderColor: colors.border }]}
+                  style={[styles.visitBtn, { borderColor: colors.secondary + "50", backgroundColor: colors.secondary + "12" }]}
+                  onPress={() => handleVisit(selectedPlace)}
                 >
-                  <Text style={[styles.detailsBtnText, { color: colors.foreground }]}>
-                    Details
-                  </Text>
+                  <Feather name="check-circle" size={13} color={colors.secondary} />
+                  <Text style={[styles.visitBtnText, { color: colors.secondary }]}>Visitei</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.navBtn, { backgroundColor: colors.primary }]}
                   onPress={() => openMaps(selectedPlace)}
                 >
                   <Feather name="navigation" size={13} color="#fff" />
-                  <Text style={styles.navBtnText}>Navigate</Text>
+                  <Text style={styles.navBtnText}>Navegar</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -236,7 +285,7 @@ export default function ExploreScreen() {
         </Animated.View>
       )}
 
-      {/* Nearby list */}
+      {/* Nearby sheet */}
       {!selectedPlace && (
         <View
           style={[
@@ -248,8 +297,43 @@ export default function ExploreScreen() {
           ]}
         >
           <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+
+          {/* Conditions strip */}
+          <View style={[styles.conditionsStrip, { borderBottomColor: colors.border }]}>
+            <View style={styles.conditionItem}>
+              <Feather name="sun" size={12} color={colors.primary} />
+              <Text style={[styles.conditionText, { color: colors.foreground }]}>
+                {mockWeather.temperature}°C
+              </Text>
+            </View>
+            <View style={[styles.condSep, { backgroundColor: colors.border }]} />
+            <View style={styles.conditionItem}>
+              <Feather name="wind" size={12} color={colors.mutedForeground} />
+              <Text style={[styles.conditionText, { color: colors.foreground }]}>
+                {mockWeather.windKmh} km/h
+              </Text>
+            </View>
+            <View style={[styles.condSep, { backgroundColor: colors.border }]} />
+            <View style={styles.conditionItem}>
+              <Feather name="activity" size={12} color={colors.secondary} />
+              <Text style={[styles.conditionText, { color: colors.foreground }]}>
+                {mockWeather.tides.find((t) => t.type === "high")?.time ?? "—"} ↑
+              </Text>
+              <Text style={[styles.conditionSub, { color: colors.mutedForeground }]}>
+                Maré alta
+              </Text>
+            </View>
+            <View style={[styles.condSep, { backgroundColor: colors.border }]} />
+            <View style={styles.conditionItem}>
+              <Feather name="umbrella" size={12} color={colors.mutedForeground} />
+              <Text style={[styles.conditionText, { color: "#00BFA5" }]}>
+                Praia Excelente
+              </Text>
+            </View>
+          </View>
+
           <Text style={[styles.nearbyTitle, { color: colors.foreground }]}>
-            Nearby Places ({filteredPlaces.length})
+            Locais próximos ({filteredPlaces.length})
           </Text>
           <ScrollView
             horizontal
@@ -261,7 +345,7 @@ export default function ExploreScreen() {
                 key={place.id}
                 style={[
                   styles.nearbyItem,
-                  { backgroundColor: colors.muted, borderRadius: 12 },
+                  { backgroundColor: colors.muted, borderRadius: 14 },
                 ]}
                 onPress={() => selectPlace(place)}
               >
@@ -270,15 +354,23 @@ export default function ExploreScreen() {
                   style={styles.nearbyImage}
                   resizeMode="cover"
                 />
-                <Text
-                  style={[styles.nearbyItemName, { color: colors.foreground }]}
-                  numberOfLines={2}
-                >
-                  {place.name}
-                </Text>
-                <Text style={[styles.nearbyDist, { color: colors.primary }]}>
-                  {place.distance}
-                </Text>
+                <View style={styles.nearbyInfo}>
+                  <Text
+                    style={[styles.nearbyItemName, { color: colors.foreground }]}
+                    numberOfLines={2}
+                  >
+                    {place.name}
+                  </Text>
+                  <View style={styles.nearbyMeta}>
+                    <Feather name="star" size={10} color="#FFD700" />
+                    <Text style={[styles.nearbyRating, { color: colors.mutedForeground }]}>
+                      {place.rating}
+                    </Text>
+                    <Text style={[styles.nearbyDist, { color: colors.primary }]}>
+                      · {place.distance}
+                    </Text>
+                  </View>
+                </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -292,18 +384,34 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  webMapFallback: {
-    flex: 1,
+  searchBar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 16,
+    zIndex: 20,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 6,
   },
-  webMapText: {
-    fontSize: 16,
+  cityLabel: {
+    fontSize: 12,
     fontWeight: "600",
   },
-  webMapSub: {
+  searchDivider: {
+    width: 1,
+    height: 14,
+  },
+  searchInput: {
+    flex: 1,
     fontSize: 13,
+    padding: 0,
   },
   filtersWrapper: {
     position: "absolute",
@@ -316,12 +424,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterPill: {
-    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
   },
   filterText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
   },
   previewCard: {
@@ -344,6 +455,7 @@ const styles = StyleSheet.create({
   previewImage: {
     width: 90,
     height: 110,
+    borderRadius: 12,
   },
   previewInfo: {
     flex: 1,
@@ -373,16 +485,19 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 8,
   },
-  detailsBtn: {
+  visitBtn: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
     paddingVertical: 7,
     borderRadius: 10,
     borderWidth: 1,
-    alignItems: "center",
   },
-  detailsBtnText: {
-    fontSize: 13,
-    fontWeight: "600",
+  visitBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
   },
   navBtn: {
     flex: 1,
@@ -402,10 +517,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    paddingTop: 8,
     paddingBottom: 12,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.1,
@@ -417,7 +531,36 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     alignSelf: "center",
+    marginTop: 8,
     marginBottom: 10,
+  },
+  conditionsStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    marginBottom: 10,
+    gap: 0,
+  },
+  conditionItem: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    flexWrap: "wrap",
+  },
+  conditionText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  conditionSub: {
+    fontSize: 10,
+  },
+  condSep: {
+    width: 1,
+    height: 18,
+    marginHorizontal: 8,
   },
   nearbyTitle: {
     fontSize: 14,
@@ -430,23 +573,35 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   nearbyItem: {
-    width: 110,
+    width: 120,
     overflow: "hidden",
   },
   nearbyImage: {
-    width: 110,
-    height: 70,
-    borderRadius: 10,
-    marginBottom: 5,
+    width: 120,
+    height: 78,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+  },
+  nearbyInfo: {
+    padding: 6,
   },
   nearbyItemName: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
-    lineHeight: 15,
+    lineHeight: 14,
+    marginBottom: 3,
+  },
+  nearbyMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  nearbyRating: {
+    fontSize: 10,
+    fontWeight: "600",
   },
   nearbyDist: {
-    fontSize: 11,
-    marginTop: 2,
+    fontSize: 10,
     fontWeight: "600",
   },
 });

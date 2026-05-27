@@ -1,0 +1,114 @@
+---
+
+## SECURITY & ACCOUNT SYSTEM
+
+### Authentication Flow (Supabase Auth)
+
+Screens to implement:
+1. Splash → auto-login check (Supabase session restore)
+2. Onboarding (3 slides: welcome, features, personalization)
+3. Sign Up: nome, email, senha, país de origem → Supabase signup
+4. Sign In: email + senha OR social login
+5. Forgot Password: email → magic link via Supabase
+6. Email Verification: required before accessing main app
+
+Social logins (via Supabase OAuth):
+- Google Sign-In (required)
+- Apple Sign-In (required for iOS App Store)
+- Facebook Login (optional)
+
+### Security Features
+
+Implement all of these in the settings screen:
+
+1. **Biometric Authentication**
+   - Expo LocalAuthentication: Face ID / Touch ID / Fingerprint
+   - Toggle: "Require biometrics to open app"
+   - Also: require biometrics to view saved payment info or private notes
+   - Fallback to PIN if biometrics unavailable
+
+2. **App PIN Lock**
+   - 6-digit PIN setup as alternative to biometrics
+   - Auto-lock after: 1 min / 5 min / 15 min / never (user selectable)
+   - PIN reset via email verification
+
+3. **Session Management**
+   - List of active sessions (device name + login date + location)
+   - "Sign out all other devices" button
+   - Auto sign-out after 30 days of inactivity
+   - Session tokens stored securely in Expo SecureStore (never AsyncStorage)
+
+4. **Two-Factor Authentication (2FA)**
+   - Email OTP: code sent on login from new device
+   - Toggle in security settings: "Require 2FA on new device login"
+
+5. **Privacy Controls**
+   - Toggle: "Share my location with other users" (for social features)
+   - Toggle: "Show me in city's active traveler list"
+   - Toggle: "Allow app to use my reviews in promotional content"
+   - Data export: "Download all my data" → generates JSON file
+   - Account deletion: "Delete my account" → 30-day grace period 
+     with confirmation email + immediate data anonymization
+
+6. **Secure Data Storage**
+   - Use Expo SecureStore for: auth tokens, biometric keys, PIN hash
+   - Use AsyncStorage only for: non-sensitive preferences, cache
+   - Never store: passwords in plaintext, raw API keys, full payment data
+
+7. **Network Security**
+   - All API calls over HTTPS only
+   - Certificate pinning for Supabase and Claude API endpoints
+   - Timeout: 10s for all network requests with user-friendly error UI
+
+### Account Management Screen
+
+Sections:
+
+**Profile**
+- Edit avatar (Supabase Storage), name, username, bio, home country
+- Verified traveler badge (email verified ✓)
+- Traveler level: Explorer → Adventurer → Local Expert → Ambassador
+  (based on places visited, reviews written, routes completed)
+
+**My Preferences**
+- Home currency (for XE converter widget)
+- Preferred language: PT / EN / ES / auto-detect
+- Default translation pair (for DeepL module)
+- Accessibility: wheelchair accessible filter ON/OFF
+- Dietary preferences: vegetarian, vegan, halal, gluten-free 
+  (used to filter restaurant recommendations)
+- Travel style: Solo / Couple / Family / Group / Business
+
+**Notifications**
+- Push notification toggles per category:
+  - Route reminders
+  - Exchange rate alerts (XE)
+  - Place opening soon ("Forte dos Reis Magos opens in 30min")
+  - Crowd alerts ("Ponta Negra beach: very busy right now")
+  - New events nearby
+  - Souvi IA proactive tips ("Good morning! Perfect day for Genipabu")
+  - Promotional offers (optional)
+- Quiet hours: set "Do not disturb" time range
+
+**Appearance**
+- Theme selector: Light / Dark / System (3 clear options with preview)
+- App icon variants (if implementing alternate icons)
+- Text size: Default / Large / Extra Large (accessibility)
+- Map style: Default / Satellite / Dark / Terrain
+
+**Security** (sub-screen)
+- Biometric lock toggle
+- Change PIN
+- Active sessions list
+- 2FA setup
+- Recent login history (last 10 logins with device + location)
+
+**Subscription / Souvi Pro** (future)
+- Free tier: 10 AI messages/day, basic offline, 1 city download
+- Pro tier: unlimited AI, full offline, all cities, no ads
+- Family plan: up to 5 accounts
+
+**Danger Zone**
+- Sign out
+- Delete account (with 30-day grace period warning)
+- Export my data

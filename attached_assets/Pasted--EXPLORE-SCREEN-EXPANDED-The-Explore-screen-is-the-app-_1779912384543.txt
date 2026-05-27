@@ -1,0 +1,74 @@
+---
+
+## EXPLORE SCREEN — EXPANDED
+
+The Explore screen is the app's most feature-rich screen. 
+Build it as a layered map interface with multiple modes.
+
+### Map Layers System
+Toggle-able map layers via a floating layer panel (top right icon):
+- Standard POIs (default: on)
+- Restaurant heatmap (density of rated restaurants)
+- Tourist route paths (colored lines showing popular walking routes)
+- Live events overlay (pulsing dots for active events today)
+- Beach/water access points
+- Accessibility paths (wheelchair-friendly routes)
+- Hidden gems layer (curated spots off the tourist trail)
+
+### Filter System
+Persistent filter bar below header (horizontal scroll):
+[All] [Food] [Sights] [Beaches] [Nature] [Nightlife] 
+[Events] [Shopping] [Museums] [Emergency] [Wi-Fi spots]
+
+Secondary filter drawer (slide up):
+- Distance radius: slider 500m → 10km
+- Rating: minimum stars (3 / 4 / 4.5+)
+- Price range: $ / $$ / $$$
+- Open now toggle
+- Accessible only toggle
+- Language-friendly toggle (English menu / multilingual staff)
+
+### Map Interaction
+- Clustering: pins group when zoomed out, expand on zoom in
+- Tap a cluster → zoom in and expand pins
+- Tap a pin → bottom sheet preview slides up (280px):
+  - Place photo (full-bleed top)
+  - Name + category pill + distance
+  - Star rating + review count
+  - Open/closed status + hours
+  - Two CTA buttons: [See Details] [Navigate →]
+- Long press on map → "Add custom bookmark here" option
+
+### Explore Modes (tabs inside Explore)
+Implement 3 sub-modes toggled by pill tabs at top:
+
+**1. Map Mode** (default — described above)
+
+**2. List Mode**
+- Vertical scrollable list of all nearby places
+- Sort by: Distance / Rating / Most Popular / Recently Added
+- Each row: thumbnail left, name + category + distance + rating right
+- Sticky alphabetical section headers if sorted by name
+- Infinite scroll with pagination (20 items/page)
+
+**3. AR Mode** (augmented reality — advanced feature)
+- Use Expo Camera + device sensors
+- Point camera at street → see floating labels for nearby POIs
+- Label card shows: name, distance, direction arrow, rating
+- Tap a label → opens place detail sheet
+- Works offline with cached POI data
+- Show "AR Mode" onboarding the first time
+
+### Route Drawing Tool
+- "Draw a route" button on map
+- User taps multiple points on map → app draws walking path
+- Shows total distance + estimated walk time
+- Option to save as personal itinerary
+- Option to share route as link
+
+### Explore — Quick Actions Floating Buttons
+Bottom-right FAB (floating action button) stack:
+- My location (re-center map)
+- AR mode toggle
+- Download area for offline
+- Add bookmark at current location

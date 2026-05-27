@@ -4,10 +4,11 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
-import { mockUser } from "@/data/mockData";
+import { Badge, CITY_BADGES, mockUser, mockPlaces } from "@/data/mockData";
 
 interface UserState {
   name: string;
@@ -18,25 +19,31 @@ interface UserState {
   placesVisited: number;
   routesCompleted: number;
   reviewsPosted: number;
-  badges: Array<{
-    id: string;
-    name: string;
-    icon: string;
-    earned: boolean;
-    description: string;
-  }>;
+  visitedPlaces: string[];
   favoritePlaces: string[];
+  favoriteRestaurants: string[];
   favoriteItineraries: string[];
   citiesExplored: string[];
+  currentCity: string;
+}
+
+interface EarnedBadge extends Badge {
+  earned: boolean;
+  progress: number;
 }
 
 interface AppContextType {
   user: UserState;
+  earnedBadges: EarnedBadge[];
+  cityExplorationPct: number;
+  categoryProgress: Record<string, { visited: number; total: number }>;
   isOffline: boolean;
   accessibilityMode: boolean;
   darkMode: boolean;
   language: string;
+  visitPlace: (placeId: string) => void;
   toggleFavoritePlace: (placeId: string) => void;
+  toggleFavoriteRestaurant: (restaurantId: string) => void;
   toggleFavoriteItinerary: (itineraryId: string) => void;
   toggleAccessibility: () => void;
   toggleDarkMode: () => void;
@@ -44,6 +51,59 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+function computeBadges(user: UserState): EarnedBadge[] {
+  const cityPlaces = mockPlaces;
+  const visitedSet = new Set(user.visitedPlaces);
+
+  const getCategoryCount = (category: string) =>
+    cityPlaces.filter(
+      (p) => p.category === category && visitedSet.has(p.id)
+    ).length;
+
+  return CITY_BADGES.map((badge) => {
+    let progress = 0;
+    const req = badge.requirement;
+
+    switch (req.type) {
+      case "visitCount":
+        progress = Math.min(user.visitedPlaces.length / req.target, 1);
+        break;
+      case "visitCategory":
+        progress = Math.min(
+          getCategoryCount(req.categoryFilter ?? "") / req.target,
+          1
+        );
+        break;
+      case "favoritesCount":
+        progress = Math.min(user.favoritePlaces.length / req.target, 1);
+        break;
+      case "routesCompleted":
+        progress = Math.min(user.routesCompleted / req.target, 1);
+        break;
+      default:
+        progress = 0;
+    }
+
+    return { ...badge, earned: progress >= 1, progress };
+  });
+}
+
+function computeCategoryProgress(user: UserState) {
+  const categories = ["Beach", "Historic", "Nature", "Culture", "Landmark", "Shopping", "Museum"];
+  const visitedSet = new Set(user.visitedPlaces);
+  const result: Record<string, { visited: number; total: number }> = {};
+
+  for (const cat of categories) {
+    const total = mockPlaces.filter((p) => p.category === cat).length;
+    const visited = mockPlaces.filter(
+      (p) => p.category === cat && visitedSet.has(p.id)
+    ).length;
+    if (total > 0) result[cat] = { visited, total };
+  }
+
+  return result;
+}
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserState>(mockUser);
@@ -58,32 +118,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loadSettings = async () => {
     try {
-      const [favPlaces, favItineraries, accessibility, dark, lang] =
+      const [favPlaces, favRestaurants, favItineraries, visited, accessibility, dark, lang] =
         await Promise.all([
           AsyncStorage.getItem("favoritePlaces"),
+          AsyncStorage.getItem("favoriteRestaurants"),
           AsyncStorage.getItem("favoriteItineraries"),
+          AsyncStorage.getItem("visitedPlaces"),
           AsyncStorage.getItem("accessibilityMode"),
           AsyncStorage.getItem("darkMode"),
           AsyncStorage.getItem("language"),
         ]);
 
-      if (favPlaces) {
-        setUser((prev) => ({
-          ...prev,
-          favoritePlaces: JSON.parse(favPlaces),
-        }));
-      }
-      if (favItineraries) {
-        setUser((prev) => ({
-          ...prev,
-          favoriteItineraries: JSON.parse(favItineraries),
-        }));
-      }
+      setUser((prev) => ({
+        ...prev,
+        ...(favPlaces ? { favoritePlaces: JSON.parse(favPlaces) } : {}),
+        ...(favRestaurants ? { favoriteRestaurants: JSON.parse(favRestaurants) } : {}),
+        ...(favItineraries ? { favoriteItineraries: JSON.parse(favItineraries) } : {}),
+        ...(visited
+          ? {
+              visitedPlaces: JSON.parse(visited),
+              placesVisited: JSON.parse(visited).length,
+            }
+          : {}),
+      }));
+
       if (accessibility) setAccessibilityMode(JSON.parse(accessibility));
       if (dark) setDarkMode(JSON.parse(dark));
       if (lang) setLanguageState(lang);
     } catch {}
   };
+
+  const visitPlace = useCallback((placeId: string) => {
+    setUser((prev) => {
+      if (prev.visitedPlaces.includes(placeId)) return prev;
+      const newVisited = [...prev.visitedPlaces, placeId];
+      const newLevel = newVisited.length >= 8
+        ? "Especialista Local"
+        : newVisited.length >= 5
+        ? "Explorador Avançado"
+        : newVisited.length >= 2
+        ? "Explorador"
+        : "Iniciante";
+      const progress = Math.min(newVisited.length / 10, 1);
+      AsyncStorage.setItem("visitedPlaces", JSON.stringify(newVisited));
+      return {
+        ...prev,
+        visitedPlaces: newVisited,
+        placesVisited: newVisited.length,
+        level: newLevel,
+        levelProgress: progress,
+      };
+    });
+  }, []);
 
   const toggleFavoritePlace = useCallback((placeId: string) => {
     setUser((prev) => {
@@ -93,6 +179,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         : [...prev.favoritePlaces, placeId];
       AsyncStorage.setItem("favoritePlaces", JSON.stringify(newFavs));
       return { ...prev, favoritePlaces: newFavs };
+    });
+  }, []);
+
+  const toggleFavoriteRestaurant = useCallback((restaurantId: string) => {
+    setUser((prev) => {
+      const isFav = prev.favoriteRestaurants.includes(restaurantId);
+      const newFavs = isFav
+        ? prev.favoriteRestaurants.filter((id) => id !== restaurantId)
+        : [...prev.favoriteRestaurants, restaurantId];
+      AsyncStorage.setItem("favoriteRestaurants", JSON.stringify(newFavs));
+      return { ...prev, favoriteRestaurants: newFavs };
     });
   }, []);
 
@@ -126,15 +223,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem("language", lang);
   }, []);
 
+  const earnedBadges = useMemo(() => computeBadges(user), [user]);
+  const cityExplorationPct = useMemo(
+    () => Math.round((user.visitedPlaces.length / mockPlaces.length) * 100),
+    [user.visitedPlaces]
+  );
+  const categoryProgress = useMemo(() => computeCategoryProgress(user), [user.visitedPlaces]);
+
   return (
     <AppContext.Provider
       value={{
         user,
+        earnedBadges,
+        cityExplorationPct,
+        categoryProgress,
         isOffline,
         accessibilityMode,
         darkMode,
         language,
+        visitPlace,
         toggleFavoritePlace,
+        toggleFavoriteRestaurant,
         toggleFavoriteItinerary,
         toggleAccessibility,
         toggleDarkMode,
