@@ -16,9 +16,9 @@ import type { Place } from "@/data/mockData";
 
 const imageMap: Record<string, any> = {
   ponta_negra: require("@/assets/images/ponta_negra.png"),
-  genipabu: require("@/assets/images/genipabu.png"),
-  forte: require("@/assets/images/forte.png"),
-  restaurant: require("@/assets/images/restaurant.png"),
+  genipabu:    require("@/assets/images/genipabu.png"),
+  forte:       require("@/assets/images/forte.png"),
+  restaurant:  require("@/assets/images/restaurant.png"),
 };
 
 interface PlaceCardProps {
@@ -39,18 +39,10 @@ export function PlaceCard({
   const colors = useColors();
   const scale = React.useRef(new Animated.Value(1)).current;
 
-  const handlePressIn = () => {
-    Animated.spring(scale, {
-      toValue: 0.97,
-      useNativeDriver: true,
-    }).start();
-  };
-  const handlePressOut = () => {
-    Animated.spring(scale, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
-  };
+  const handlePressIn = () =>
+    Animated.spring(scale, { toValue: 0.97, useNativeDriver: true }).start();
+  const handlePressOut = () =>
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true }).start();
 
   const handlePress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -64,10 +56,17 @@ export function PlaceCard({
         ? colors.warning
         : colors.error;
 
+  const crowdLabel =
+    place.crowdLevel === "quiet"
+      ? "Tranquilo"
+      : place.crowdLevel === "moderate"
+        ? "Moderado"
+        : "Movimentado";
+
   const cardWidth = compact ? 200 : 260;
 
   return (
-    <Animated.View style={[{ transform: [{ scale }] }]}>
+    <Animated.View style={{ transform: [{ scale }] }}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}
@@ -81,6 +80,7 @@ export function PlaceCard({
               width: cardWidth,
               backgroundColor: colors.card,
               borderRadius: colors.radius,
+              borderColor: colors.border,
             },
           ]}
         >
@@ -91,27 +91,45 @@ export function PlaceCard({
               resizeMode="cover"
             />
             <LinearGradient
-              colors={["transparent", "rgba(0,0,0,0.7)"]}
+              colors={["transparent", "rgba(0,0,0,0.75)"]}
               style={styles.gradient}
             />
-            <View style={styles.categoryBadge}>
+
+            {/* Category pill */}
+            <View
+              style={[
+                styles.categoryBadge,
+                { backgroundColor: colors.primary + "CC" },
+              ]}
+            >
               <Text style={styles.categoryText}>{place.category}</Text>
             </View>
+
+            {/* Favorite button */}
             {onFavorite && (
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   onFavorite();
                 }}
-                style={styles.heartBtn}
+                style={[
+                  styles.heartBtn,
+                  {
+                    backgroundColor: isFavorite
+                      ? colors.accent + "EE"
+                      : "rgba(0,0,0,0.35)",
+                  },
+                ]}
               >
                 <Feather
-                  name={isFavorite ? "heart" : "heart"}
-                  size={16}
-                  color={isFavorite ? "#FF6B35" : "#fff"}
+                  name="heart"
+                  size={15}
+                  color={isFavorite ? colors.accentForeground : "#fff"}
                 />
               </TouchableOpacity>
             )}
+
+            {/* Bottom info overlay */}
             <View style={styles.bottomInfo}>
               <Text style={styles.placeName} numberOfLines={1}>
                 {place.name}
@@ -122,11 +140,13 @@ export function PlaceCard({
                 <Text style={styles.reviewCount}>({place.reviewCount})</Text>
                 <View style={[styles.crowdDot, { backgroundColor: crowdColor }]} />
                 <Text style={[styles.crowdText, { color: crowdColor }]}>
-                  {place.crowdLevel === "quiet" ? "Quiet" : place.crowdLevel === "moderate" ? "Moderate" : "Busy"}
+                  {crowdLabel}
                 </Text>
               </View>
             </View>
           </View>
+
+          {/* Card bottom */}
           <View style={styles.cardBottom}>
             <View style={styles.metaRow}>
               <Feather name="map-pin" size={12} color={colors.mutedForeground} />
@@ -136,16 +156,24 @@ export function PlaceCard({
               <View
                 style={[
                   styles.openBadge,
-                  { backgroundColor: place.openNow ? "#E8F5E9" : "#FFEBEE" },
+                  {
+                    backgroundColor: place.openNow
+                      ? colors.badgeOpen.bg
+                      : colors.badgeClosed.bg,
+                  },
                 ]}
               >
                 <Text
                   style={[
                     styles.openText,
-                    { color: place.openNow ? colors.success : colors.error },
+                    {
+                      color: place.openNow
+                        ? colors.badgeOpen.text
+                        : colors.badgeClosed.text,
+                    },
                   ]}
                 >
-                  {place.openNow ? "Open" : "Closed"}
+                  {place.openNow ? "Aberto" : "Fechado"}
                 </Text>
               </View>
             </View>
@@ -159,18 +187,18 @@ export function PlaceCard({
 const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
+    borderWidth: 0.5,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 12,
-    elevation: 6,
+    elevation: 5,
     marginRight: 12,
     marginBottom: 4,
   },
   imageContainer: {
     height: 160,
     overflow: "hidden",
-    position: "relative",
   },
   image: {
     width: "100%",
@@ -187,7 +215,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 10,
     left: 10,
-    backgroundColor: "rgba(255,255,255,0.25)",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 20,
@@ -195,13 +222,12 @@ const styles = StyleSheet.create({
   categoryText: {
     color: "#fff",
     fontSize: 10,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   heartBtn: {
     position: "absolute",
     top: 8,
     right: 8,
-    backgroundColor: "rgba(0,0,0,0.3)",
     padding: 6,
     borderRadius: 20,
   },
@@ -239,7 +265,7 @@ const styles = StyleSheet.create({
   },
   crowdText: {
     fontSize: 10,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   cardBottom: {
     paddingHorizontal: 12,
@@ -261,6 +287,6 @@ const styles = StyleSheet.create({
   },
   openText: {
     fontSize: 10,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });

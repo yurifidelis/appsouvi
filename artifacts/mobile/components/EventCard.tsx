@@ -7,17 +7,21 @@ import type { Event } from "@/data/mockData";
 
 const imageMap: Record<string, any> = {
   ponta_negra: require("@/assets/images/ponta_negra.png"),
-  forte: require("@/assets/images/forte.png"),
-  restaurant: require("@/assets/images/restaurant.png"),
-  genipabu: require("@/assets/images/genipabu.png"),
+  forte:       require("@/assets/images/forte.png"),
+  restaurant:  require("@/assets/images/restaurant.png"),
+  genipabu:    require("@/assets/images/genipabu.png"),
 };
 
 const categoryColor: Record<string, string> = {
-  Music: "#8B5CF6",
-  Market: "#00BFA5",
-  Tour: "#FF6B35",
-  Festival: "#F59E0B",
-  Sports: "#22C55E",
+  Música:   "#8B5CF6",
+  Music:    "#8B5CF6",
+  Feira:    "#2D9E5F",
+  Market:   "#2D9E5F",
+  Passeio:  "#1A5FA8",
+  Tour:     "#1A5FA8",
+  Festival: "#F5C800",
+  Esportes: "#2D9E5F",
+  Sports:   "#2D9E5F",
 };
 
 interface EventCardProps {
@@ -26,13 +30,18 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const colors = useColors();
-  const catColor = categoryColor[event.category] || colors.primary;
+  const catColor = categoryColor[event.category] ?? colors.primary;
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.card, borderRadius: colors.radius, width: 200 },
+        {
+          backgroundColor: colors.card,
+          borderRadius: colors.radius,
+          borderColor: colors.border,
+          width: 200,
+        },
       ]}
     >
       <View style={styles.imageWrap}>
@@ -41,8 +50,13 @@ export function EventCard({ event }: EventCardProps) {
           style={styles.image}
           resizeMode="cover"
         />
-        <View style={[styles.catBadge, { backgroundColor: catColor }]}>
+        <View style={[styles.catBadge, { backgroundColor: catColor + "EE" }]}>
           <Text style={styles.catText}>{event.category}</Text>
+        </View>
+        <View style={[styles.priceBadge, { backgroundColor: colors.accent }]}>
+          <Text style={[styles.priceText, { color: colors.accentForeground }]}>
+            {event.price}
+          </Text>
         </View>
       </View>
       <View style={styles.content}>
@@ -64,7 +78,6 @@ export function EventCard({ event }: EventCardProps) {
             {event.location}
           </Text>
         </View>
-        <Text style={[styles.price, { color: colors.primary }]}>{event.price}</Text>
       </View>
     </View>
   );
@@ -74,6 +87,7 @@ const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
     marginRight: 12,
+    borderWidth: 0.5,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -101,6 +115,18 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
   },
+  priceBadge: {
+    position: "absolute",
+    bottom: 8,
+    right: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  priceText: {
+    fontSize: 10,
+    fontWeight: "800",
+  },
   content: {
     padding: 10,
     gap: 4,
@@ -118,10 +144,5 @@ const styles = StyleSheet.create({
   meta: {
     fontSize: 11,
     flex: 1,
-  },
-  price: {
-    fontSize: 12,
-    fontWeight: "700",
-    marginTop: 2,
   },
 });

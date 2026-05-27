@@ -12,15 +12,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useColors } from "@/hooks/useColors";
 import { useApp } from "@/context/AppContext";
+import { useColors } from "@/hooks/useColors";
 import { CURRENT_CITY, CURRENT_NEIGHBORHOOD } from "@/data/mockData";
 
 const placeholders = [
-  "Search places...",
-  "Find restaurants...",
-  "Plan a route...",
-  "Discover hidden gems...",
+  "Buscar lugares...",
+  "Encontrar restaurantes...",
+  "Planejar um roteiro...",
+  "Descobrir joias escondidas...",
 ];
 
 export function Header() {
@@ -52,28 +52,26 @@ export function Header() {
       style={[
         styles.header,
         {
-          backgroundColor: colors.background,
+          backgroundColor: colors.headerBg,
           paddingTop: topPad + 10,
-          borderBottomColor: colors.border,
         },
       ]}
     >
+      {/* Top row */}
       <View style={styles.topRow}>
         <View style={styles.leftSection}>
-          <View
-            style={[styles.avatar, { backgroundColor: colors.primary + "30" }]}
-          >
-            <Text style={[styles.avatarText, { color: colors.primary }]}>
+          <View style={[styles.avatar, { backgroundColor: "rgba(255,255,255,0.2)" }]}>
+            <Text style={[styles.avatarText, { color: colors.headerText }]}>
               {user.name.charAt(0)}
             </Text>
           </View>
           <View>
-            <Text style={[styles.userName, { color: colors.foreground }]}>
+            <Text style={[styles.userName, { color: colors.headerText }]}>
               {user.name}
             </Text>
             <View style={styles.levelRow}>
-              <View style={[styles.levelBadge, { backgroundColor: colors.secondary + "20" }]}>
-                <Text style={[styles.levelText, { color: colors.secondary }]}>
+              <View style={[styles.levelBadge, { backgroundColor: colors.accent + "30" }]}>
+                <Text style={[styles.levelText, { color: colors.accent }]}>
                   {user.level}
                 </Text>
               </View>
@@ -83,58 +81,57 @@ export function Header() {
 
         <View style={styles.rightSection}>
           <View style={styles.locationRow}>
-            <Feather name="map-pin" size={11} color={colors.primary} />
-            <Text
-              style={[styles.location, { color: colors.mutedForeground }]}
-              numberOfLines={1}
-            >
+            <Feather name="map-pin" size={11} color={colors.accent} />
+            <Text style={[styles.location, { color: "rgba(255,255,255,0.85)" }]} numberOfLines={1}>
               {CURRENT_NEIGHBORHOOD}, {CURRENT_CITY}
             </Text>
           </View>
           <TouchableOpacity
-            style={[styles.notifBtn, { backgroundColor: colors.muted }]}
+            style={[styles.notifBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}
             onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           >
-            <Feather name="bell" size={18} color={colors.foreground} />
-            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-              <Text style={styles.badgeText}>3</Text>
+            <Feather name="bell" size={18} color={colors.headerText} />
+            <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+              <Text style={[styles.badgeText, { color: colors.accentForeground }]}>3</Text>
             </View>
           </TouchableOpacity>
         </View>
       </View>
 
+      {/* Search bar */}
       <View
         style={[
           styles.searchBar,
           {
-            backgroundColor: colors.muted,
+            backgroundColor: "rgba(255,255,255,0.15)",
             borderRadius: 14,
-            borderColor: isFocused ? colors.primary : "transparent",
+            borderColor: isFocused ? colors.accent : "transparent",
             borderWidth: 1.5,
           },
         ]}
       >
-        <Feather name="search" size={16} color={colors.mutedForeground} />
+        <Feather name="search" size={16} color="rgba(255,255,255,0.7)" />
         <Animated.Text
           style={[
             styles.placeholder,
-            { color: colors.mutedForeground, opacity: searchText === "" ? fadeAnim : 0 },
+            { color: "rgba(255,255,255,0.6)", opacity: searchText === "" ? fadeAnim : 0 },
           ]}
           pointerEvents="none"
         >
           {placeholders[placeholderIndex]}
         </Animated.Text>
         <TextInput
-          style={[styles.searchInput, { color: colors.foreground }]}
+          style={[styles.searchInput, { color: colors.headerText }]}
           value={searchText}
           onChangeText={setSearchText}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           returnKeyType="search"
+          placeholderTextColor="rgba(255,255,255,0.5)"
         />
         {searchText !== "" && (
           <TouchableOpacity onPress={() => setSearchText("")}>
-            <Feather name="x" size={14} color={colors.mutedForeground} />
+            <Feather name="x" size={14} color="rgba(255,255,255,0.7)" />
           </TouchableOpacity>
         )}
       </View>
@@ -145,8 +142,7 @@ export function Header() {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
+    paddingBottom: 14,
     zIndex: 10,
   },
   topRow: {
@@ -187,7 +183,7 @@ const styles = StyleSheet.create({
   },
   levelText: {
     fontSize: 10,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   rightSection: {
     alignItems: "flex-end",
@@ -220,7 +216,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   badgeText: {
-    color: "#fff",
     fontSize: 9,
     fontWeight: "700",
   },

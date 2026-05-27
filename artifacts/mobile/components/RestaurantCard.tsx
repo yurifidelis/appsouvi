@@ -71,8 +71,8 @@ export function RestaurantCard({ restaurant, onPress }: RestaurantCardProps) {
                   styles.openBadge,
                   {
                     backgroundColor: restaurant.openNow
-                      ? "#E8F5E9"
-                      : "#FFEBEE",
+                      ? colors.badgeOpen.bg
+                      : colors.badgeClosed.bg,
                   },
                 ]}
               >
@@ -81,14 +81,14 @@ export function RestaurantCard({ restaurant, onPress }: RestaurantCardProps) {
                     styles.openText,
                     {
                       color: restaurant.openNow
-                        ? colors.success
-                        : colors.error,
+                        ? colors.badgeOpen.text
+                        : colors.badgeClosed.text,
                     },
                   ]}
                 >
                   {restaurant.openNow
-                    ? `Open · ${restaurant.openUntil}`
-                    : "Closed"}
+                    ? `Aberto · ${restaurant.openUntil}`
+                    : "Fechado"}
                 </Text>
               </View>
             </View>

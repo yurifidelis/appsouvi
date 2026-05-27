@@ -39,14 +39,12 @@ interface AppContextType {
   categoryProgress: Record<string, { visited: number; total: number }>;
   isOffline: boolean;
   accessibilityMode: boolean;
-  darkMode: boolean;
   language: string;
   visitPlace: (placeId: string) => void;
   toggleFavoritePlace: (placeId: string) => void;
   toggleFavoriteRestaurant: (restaurantId: string) => void;
   toggleFavoriteItinerary: (itineraryId: string) => void;
   toggleAccessibility: () => void;
-  toggleDarkMode: () => void;
   setLanguage: (lang: string) => void;
 }
 
@@ -109,7 +107,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserState>(mockUser);
   const [isOffline, setIsOffline] = useState(false);
   const [accessibilityMode, setAccessibilityMode] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [language, setLanguageState] = useState("PT");
 
   useEffect(() => {
@@ -118,14 +115,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loadSettings = async () => {
     try {
-      const [favPlaces, favRestaurants, favItineraries, visited, accessibility, dark, lang] =
+      const [favPlaces, favRestaurants, favItineraries, visited, accessibility, lang] =
         await Promise.all([
           AsyncStorage.getItem("favoritePlaces"),
           AsyncStorage.getItem("favoriteRestaurants"),
           AsyncStorage.getItem("favoriteItineraries"),
           AsyncStorage.getItem("visitedPlaces"),
           AsyncStorage.getItem("accessibilityMode"),
-          AsyncStorage.getItem("darkMode"),
           AsyncStorage.getItem("language"),
         ]);
 
@@ -143,7 +139,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }));
 
       if (accessibility) setAccessibilityMode(JSON.parse(accessibility));
-      if (dark) setDarkMode(JSON.parse(dark));
       if (lang) setLanguageState(lang);
     } catch {}
   };
@@ -211,13 +206,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const toggleDarkMode = useCallback(() => {
-    setDarkMode((prev) => {
-      AsyncStorage.setItem("darkMode", JSON.stringify(!prev));
-      return !prev;
-    });
-  }, []);
-
   const setLanguage = useCallback((lang: string) => {
     setLanguageState(lang);
     AsyncStorage.setItem("language", lang);
@@ -239,14 +227,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         categoryProgress,
         isOffline,
         accessibilityMode,
-        darkMode,
         language,
         visitPlace,
         toggleFavoritePlace,
         toggleFavoriteRestaurant,
         toggleFavoriteItinerary,
         toggleAccessibility,
-        toggleDarkMode,
         setLanguage,
       }}
     >
