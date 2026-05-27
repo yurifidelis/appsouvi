@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "AT12m3MXyK2SsxDUHCRHg"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "souvi app icon"
+
+[[generated]]
+id = "wVsrO3GTMmcmCjZ2-KWDr"
+uri = "file://artifacts/mobile/assets/images/ponta_negra.png"
+type = "image"
+title = "ponta negra beach natal"
+
+[[generated]]
+id = "W_VlCcJvsUZHKNUBJcJ1P"
+uri = "file://artifacts/mobile/assets/images/genipabu.png"
+type = "image"
+title = "genipabu sand dunes"
+
+[[generated]]
+id = "do1zwLdpfj_CXEVu1kQrB"
+uri = "file://artifacts/mobile/assets/images/restaurant.png"
+type = "image"
+title = "traditional brazilian restaurant"
+
+[[generated]]
+id = "OlQpzNsSA2nOHQuggqhlU"
+uri = "file://artifacts/mobile/assets/images/forte.png"
+type = "image"
+title = "forte dos reis magos natal"
