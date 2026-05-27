@@ -1,0 +1,240 @@
+Build a mobile-first tourist guide app called "Souvi" using React Native with Expo. 
+The app targets tourists visiting Brazilian cities and must feel polished, modern, 
+and highly interactive.
+
+---
+
+## TECH STACK
+
+- React Native + Expo (SDK 51+)
+- NativeWind (Tailwind for React Native)
+- React Navigation (Bottom Tab Navigator + Stack Navigator)
+- Supabase (auth, database, storage)
+- Claude API (claude-sonnet-4-20250514) for the AI chat
+- Google Maps SDK for React Native
+- Google Places API (opening hours, ratings, photos)
+- Expo Location (real-time GPS)
+- AsyncStorage (offline caching)
+- React Native Reanimated (animations)
+
+---
+
+## APP STRUCTURE — 5 BOTTOM TAB NAVBAR
+
+Use a beautiful bottom tab bar with custom icons and smooth transitions.
+
+Tabs:
+1. Home (🏠) — Personalized local feed
+2. Explore (🗺️) — Interactive map
+3. Itineraries (📋) — AI-powered trip plans
+4. Souvi AI (💬) — AI chat assistant
+5. Profile (👤) — User profile & favorites
+
+---
+
+## HEADER COMPONENT (appears on Home and Explore screens)
+
+Design a rich, elegant header with:
+- User avatar (circular photo) + user first name on the left
+- Traveler level badge below name (e.g. "Explorer", "Local Expert")
+- Auto-detected current location (city + neighborhood) via Expo Location 
+- Notification bell icon with unread badge count (top right)
+- Smart search bar below the user row, full width, with animated placeholder 
+  cycling through: "Search places...", "Find restaurants...", "Plan a route..."
+- Search results show real-time suggestions as user types (places, categories, routes)
+
+---
+
+## SCREEN 1: HOME
+
+Layout:
+- Header (as described above)
+- "Good morning, [Name]! ☀️" greeting dynamically based on time of day
+- Current weather widget (small card: temp + condition + icon)
+- "Trending in [City]" horizontal scroll of place cards
+- "Best Restaurants Nearby" section with cards showing:
+  - Restaurant photo (Google Places photo)
+  - Name + cuisine type
+  - Star rating + number of reviews
+  - Open/Closed badge (real-time via Places API)
+  - Opening hours (e.g. "Open until 22:00")
+  - Average price range ($ / $$ / $$$)
+  - Distance from user
+  - "Get Directions" button → opens Google Maps
+- "Top Tourist Spots" grid of cards with:
+  - Full-bleed photo
+  - Name + category tag
+  - Brief description (max 2 lines)
+  - "See More" button → opens detail modal
+  - "Navigate" button → opens Google Maps with coordinates
+- "Events This Week" horizontal scroll (festivals, shows, markets)
+- "Suggested Itineraries" — 2-3 AI-curated route cards
+
+---
+
+## SCREEN 2: EXPLORE (Map View)
+
+- Full-screen Google Map centered on user's current GPS location
+- Clustered map pins by category (restaurants, sights, beaches, parks, museums)
+- Filter pills at top: All | Food | Sights | Beaches | Events | Nightlife
+- Bottom sheet drawer (draggable) showing nearby places list
+- Tap a pin → shows a compact card preview at bottom with photo, name, 
+  rating, hours, and two buttons: "Details" and "Navigate"
+
+---
+
+## SCREEN 3: ITINERARIES
+
+Three tabs inside this screen:
+- "For You" — AI-generated personalized route based on location + past activity
+- "Popular" — Most saved routes by other tourists in this city
+- "My Itineraries" — User's saved/custom routes
+
+Each itinerary card shows:
+- Cover photo + destination name
+- Duration (e.g. "Half-day · 4h") + category tag (Family, Adventure, Gastronomy)
+- Number of stops + brief description
+- "Start Route" CTA button
+
+Itinerary detail screen:
+- Timeline layout with each stop numbered
+- Per stop: photo, name, recommended visit duration, opening hours, 
+  distance from previous stop, and a GPS button
+- Weather forecast for the day of the route
+- Budget estimate for the route
+- Share button + Save to favorites
+
+---
+
+## SCREEN 4: SOUVI AI CHAT
+
+Design a sophisticated conversational AI chat interface:
+- Chat history with message bubbles (user right, Souvi left)
+- Souvi has a branded avatar (friendly illustrated character)
+- Souvi auto-detects user language (PT, EN, ES) and replies in same language
+- Input bar at bottom with microphone icon (voice input) and send button
+- Quick action chips above input: "What's nearby?", "Plan my day", "Best food", "Hidden gems"
+
+Dynamic rendering inside chat (Souvi can output rich components):
+  - Place cards (photo + name + rating + hours + navigate button)
+  - Inline mini-map showing recommended locations
+  - Itinerary cards as carousel
+  - Weather snippet
+  - Event list
+  - Budget calculator widget
+
+Claude API system prompt for Souvi:
+"You are Souvi, a friendly and knowledgeable local tourist guide AI for Brazilian cities. 
+You have deep knowledge of tourism, gastronomy, culture, history, and local tips. 
+You respond in the same language the user writes in (Portuguese, English or Spanish). 
+You are warm, enthusiastic, and personalize every response to the user's interests 
+and current location. When recommending places, always include practical details: 
+address, opening hours, price range, and how to get there. 
+Render rich content using structured JSON when asked to show places, 
+maps, itineraries, or weather widgets."
+
+---
+
+## SCREEN 5: PROFILE
+
+Sections:
+- Avatar + Name + Email + Traveler level progress bar
+- Stats row: Places visited | Routes completed | Reviews posted
+- Gamification: Badge wall showing earned achievements 
+  (e.g., "First Steps 🥾", "Foodie Explorer 🍽️", "Night Owl 🦉")
+- Favorites: Saved places + saved itineraries tabs
+- Travel history: list of cities explored via the app
+- Settings: Language, notifications, accessibility (mobility filters), dark mode
+
+---
+
+## ADDITIONAL FEATURES TO IMPLEMENT
+
+1. Offline mode: Cache the current city's top 20 places and active itinerary 
+   using AsyncStorage so the app works without internet
+2. Accessibility filter: toggle "Wheelchair accessible" to filter all 
+   recommendations accordingly
+3. Trip budget calculator: user sets daily budget, app estimates costs per activity
+4. Crowd level alerts: show "Currently busy" / "Quiet now" on popular spots 
+   (use time-based heuristics or Google Popular Times data)
+5. Local events radar: show concerts, markets, festivals near the user this week
+6. Audio guide mode: text-to-speech narration for each tourist spot using Expo Speech
+7. Photo gallery: geotagged tourist photos for each location (uploaded to Supabase Storage)
+8. Social reviews: star rating + comment system per place
+9. Nearby accommodation: deep links to Booking.com or Airbnb search for the area
+10. Multilingual content: all static content available in PT, EN, ES
+
+---
+
+## DESIGN SYSTEM
+
+Color palette:
+- Primary: #FF6B35 (warm sunset orange — vibrant, energetic, tropical)
+- Secondary: #00BFA5 (teal — trust, clarity, ocean vibes)
+- Background: #F8F4EF (warm off-white, paper-like)
+- Surface: #FFFFFF
+- Text primary: #1A1A2E
+- Text secondary: #6B7280
+- Success: #22C55E | Warning: #F59E0B | Error: #EF4444
+
+Typography:
+- Headings: Playfair Display (elegant, editorial)
+- Body: DM Sans (clean, readable)
+- Labels/tags: DM Mono
+
+UI Principles:
+- Cards have 16px border-radius with subtle shadow
+- Bottom sheet drawers use spring animation (React Native Reanimated)
+- All images use a skeleton loader while loading
+- Haptic feedback on key interactions (Expo Haptics)
+- Micro-animations on card press (scale 0.97)
+- Status bar matches screen color (light/dark content per screen)
+
+---
+
+## SAMPLE DATA (use while APIs are not connected)
+
+Include realistic mock data for Natal, Rio Grande do Norte, Brazil:
+- 10 tourist spots (Ponta Negra beach, Forte dos Reis Magos, Dunas de Genipabu, etc.)
+- 8 restaurants (from fine dining to local comida nordestina)
+- 3 pre-built itineraries (Family Day, Beach & Sun, Gastronomic Tour)
+- 5 local events (Forró festival, craft market, boat tour)
+
+---
+
+## FOLDER STRUCTURE
+
+/app
+  /(tabs)
+    _layout.tsx       — Bottom tab navigator
+    index.tsx         — Home screen
+    explore.tsx       — Map screen
+    itineraries.tsx   — Itineraries screen
+    chat.tsx          — Souvi AI chat
+    profile.tsx       — Profile screen
+  /components
+    Header.tsx
+    PlaceCard.tsx
+    RestaurantCard.tsx
+    ItineraryCard.tsx
+    ChatBubble.tsx
+    WeatherWidget.tsx
+    BadgeWall.tsx
+    MapCluster.tsx
+  /hooks
+    useLocation.ts
+    usePlaces.ts
+    useChat.ts
+    useAuth.ts
+  /lib
+    supabase.ts
+    claude.ts
+    googleMaps.ts
+  /data
+    mockData.ts
+
+---
+
+Start by scaffolding the full app structure, then implement each screen 
+starting with Home, then the Chat, then Explore. Use mock data throughout 
+until API integrations are in place. Make the UI beautiful and production-ready.

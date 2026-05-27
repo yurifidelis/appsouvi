@@ -1,0 +1,135 @@
+---
+
+## FEATURES INSPIRED BY REFERENCE APPS
+
+---
+
+### FROM PACKPOINT — Smart Packing System
+
+Add a "My Trip" pre-travel module with:
+- Smart packing list generator: user inputs destination city, departure date, 
+  number of nights, trip type (leisure, adventure, beach, business, hiking) 
+  and planned activities → AI generates a personalized categorized packing list
+- Categories: Documents, Clothing, Electronics, Hygiene, Medicine, 
+  Accessories, Beach/Sport gear (context-dependent)
+- Interactive checklist: tap to check items as you pack, 
+  visual progress bar showing % packed
+- "Will you do laundry?" and "Will you repeat basics?" toggles 
+  that adjust clothing quantities automatically
+- Document alerts: dedicated reminder card for passport, visa, 
+  travel insurance, vaccination card, printed reservations
+- Weather-adaptive suggestions: if destination forecast shows rain → 
+  adds umbrella and raincoat automatically
+- Share packing list via WhatsApp, email, or link with travel companions
+- Souvi IA integration: ask "what should I pack for 3 days in Maceió in July?" 
+  → returns a packing list card directly in chat
+
+---
+
+### FROM MAPS.ME — Offline Navigation System
+
+Add full offline map capability:
+- "Download City Map" button on the Explore screen: user downloads 
+  the current city's map via OpenStreetMap for offline use
+- Offline GPS navigation with turn-by-turn directions (walking, 
+  cycling, driving modes)
+- Offline POI database: top tourist spots, restaurants, pharmacies, 
+  ATMs — accessible without internet after download
+- Hidden gems layer: trails and local spots not visible on Google Maps
+- Personal bookmarks: save places with custom color pins and labels 
+  (e.g., "Hotel", "Must visit", "Friend's tip")
+- Offline travel guides: curated content bundles downloadable per city
+- Offline indicator in header: show WiFi/offline status badge 
+  so user always knows their connectivity state
+- Map data stored in AsyncStorage with expiry after 30 days 
+  (prompt user to refresh)
+
+---
+
+### FROM AROUNDME — Essential Services Radar
+
+Add an "Emergency & Utilities" tab or bottom sheet inside Explore:
+- One-tap category radar with large icons: 
+  Hospital 🏥, Pharmacy 💊, Police 🚔, ATM 💵, Gas Station ⛽, 
+  Taxi 🚕, Supermarket 🛒, Laundry 👕, Parking 🅿️, Wi-Fi ☁️
+- Search radius selector: 500m / 1km / 2km / 5km slider
+- Emergency mode: red SOS button that instantly shows the 3 nearest 
+  hospitals, pharmacies, and police stations on a mini-map
+- Wikipedia context panel: when user is in an area, 
+  show a "About this neighborhood" info card with Wikipedia data
+- Results list shows: name, distance, open/closed badge, phone number, 
+  navigate button
+- All categories available offline using pre-cached Google Places data
+- Custom search: type any service name to find it nearby
+
+---
+
+### FROM XE CURRENCY — Financial Travel Tools
+
+Add a "Currency & Budget" section inside the Profile screen and inline in Souvi chat:
+- Live currency converter widget: always shows BRL + 
+  the tourist's home currency (auto-detected from device locale)
+- Multi-currency view: display 5–8 currencies simultaneously, 
+  user can customize the list
+- 10-year historical exchange rate chart per currency pair (tap to expand)
+- Rate alert: user sets target rate → receives push notification 
+  when rate is reached
+- Offline mode: saves the last fetched rates to AsyncStorage; 
+  shows "Last updated X hours ago" banner when offline
+- Trip budget tracker: user sets daily budget → app shows 
+  spent vs remaining, with expense categories
+- Price converter inline: throughout the app, show local prices 
+  with a small "(≈ $12 USD)" note for international tourists
+- Souvi chat integration: ask "how much is R$500 in euros?" → 
+  Souvi returns a live currency conversion card in the chat
+
+---
+
+### FROM DEEPL — Advanced Translation Layer
+
+Add a full translation system woven into every part of the app:
+- Universal translator button: floating "🌐" button accessible 
+  from any screen → opens translation overlay
+- Real-time text translation: type or paste any text → 
+  translated instantly as you type (auto-detects source language)
+- Camera OCR translator: tap the camera icon → point at any text 
+  (sign, menu, label, receipt) → see translation overlaid on image
+- Conversation mode: two-language split screen where tourist speaks PT 
+  and local speaks another language → each side sees translation in real time
+  (uses device microphone + text-to-speech)
+- Menu translator: dedicated "Translate Menu" shortcut on 
+  every Restaurant card → takes photo of menu, parses all dish names 
+  and descriptions, renders a translated menu in the app
+- Translation alternatives: show 2–3 variations for short phrases 
+  (formal, casual, colloquial)
+- Language pair selector: default is PT ↔ EN, but user can 
+  set any pair from settings
+- Integration with Souvi chat: Souvi automatically translates 
+  any message not in PT/EN/ES and replies in the user's detected language
+- Common tourist phrases library: pre-translated phrasebook 
+  (greetings, ordering food, asking directions, emergencies) 
+  available fully offline per language pair
+
+---
+
+### UNIFIED OFFLINE-FIRST ARCHITECTURE
+
+Since Maps.Me, XE, and DeepL all emphasize offline capability, 
+build the app with an offline-first mindset:
+
+- On first launch or when on Wi-Fi: pre-cache all critical data for 
+  current city (top 50 POIs, restaurant list, emergency services, 
+  phrase library, last exchange rates, map tiles)
+- Show a "Downloading city data..." progress screen with estimated size
+- AsyncStorage keys structure:
+  - offline:map:{city}
+  - offline:pois:{city}
+  - offline:rates:latest
+  - offline:phrases:{lang_pair}
+  - offline:guides:{city}
+- Offline banner: sticky yellow strip at top when no internet 
+  ("Offline mode — some features limited")
+- Sync queue: any user action while offline (review, bookmark, 
+  rating) is queued and synced when back online
+- Data freshness indicator: each cached dataset shows 
+  "Updated X hours ago" so user knows if data is stale
