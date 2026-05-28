@@ -1,0 +1,75 @@
+---
+
+## GAMIFICATION SYSTEM
+
+### XP e Níveis do Viajante
+Ações que geram XP:
+- Check-in em ponto turístico: +50 XP
+- Escrever review (mín. 50 palavras): +30 XP
+- Completar um roteiro inteiro: +100 XP
+- Adicionar foto a um lugar: +20 XP
+- Usar o app 7 dias seguidos: +75 XP (streak)
+- Primeira visita a uma cidade nova: +150 XP
+- Compartilhar roteiro com amigos: +25 XP
+- Preencher lista de mala completa: +40 XP
+- Conversar com Souvi por 5 dias seguidos: +60 XP
+
+Níveis:
+- 0–499 XP: Curioso (ícone: mochila)
+- 500–1499 XP: Explorador (ícone: bússola)
+- 1500–3499 XP: Aventureiro (ícone: tenda)
+- 3500–6999 XP: Nômade (ícone: mapa)
+- 7000–14999 XP: Expert Local (ícone: estrela)
+- 15000+ XP: Embaixador Souvenir (ícone: coroa)
+
+### Badges (colecionáveis)
+Categoria Destinos:
+- "Primeiro Passo" — faz o primeiro check-in
+- "Praiano" — visita 3 praias diferentes
+- "Historiador" — visita 5 pontos históricos
+- "Explorador Noturno" — visita lugar após 22h
+- "Madrugador" — faz check-in antes das 8h
+- "Colecionador" — visita 10 cidades diferentes
+- "Nordestino de Coração" — visita 5 cidades do Nordeste
+
+Categoria Gastronomia:
+- "Foodie Iniciante" — salva 5 restaurantes
+- "Crítico de Mesa" — escreve 3 reviews de restaurante
+- "Culinária Local" — experimenta 3 tipos de culinária regional
+- "Gourmet" — visita 1 restaurante com nota 4.8+
+
+Categoria Social:
+- "Companheiro" — cria roteiro colaborativo
+- "Influencer" — compartilha 5 roteiros
+- "Guia do Povo" — tem review curtida 10 vezes
+
+Categoria App:
+- "Offline Mode" — usa o app sem internet por 1 dia
+- "Políglota" — usa tradução em 3 idiomas diferentes
+- "Cambista" — converte 5 moedas diferentes
+- "Planejador" — cria 3 listas de mala
+
+### Missões Diárias (renovam à meia-noite)
+- "Explore o bairro" — visite 1 lugar a menos de 500m [+30 XP]
+- "Compartilhe a experiência" — poste uma foto [+20 XP]
+- "Converse com a Souvi" — faça 1 pergunta [+10 XP]
+- "Descubra algo novo" — visite lugar que não conhecia [+40 XP]
+
+### Missões Semanais
+- "Viajante completo" — complete 1 roteiro inteiro [+200 XP]
+- "Social butterfly" — convide 1 amigo para trip [+100 XP]
+- "Crítico gastronômico" — escreva 2 reviews de restaurante [+80 XP]
+
+### Leaderboard
+- Ranking por cidade: top viajantes de Natal esta semana
+- Ranking global: top exploradores do Brasil
+- Ranking de amigos: compare XP com conexões
+- Atualiza em tempo real via Supabase Realtime
+- Premiação semanal: top 3 ganham badge especial e desconto 
+  em parceiros do app
+
+### Recompensas de Parceiros
+- Badge "Embaixador de [Restaurante X]" → 10% de desconto
+- Missão patrocinada: "Visite [Atração Y] esta semana" → 
+  ingresso com desconto
+- Mostrar recompensas disponíveis em card especial na Home

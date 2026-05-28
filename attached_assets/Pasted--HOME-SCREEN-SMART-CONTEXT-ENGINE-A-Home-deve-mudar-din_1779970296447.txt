@@ -1,0 +1,55 @@
+---
+
+## HOME SCREEN — SMART CONTEXT ENGINE
+
+A Home deve mudar dinamicamente baseada em:
+hora do dia + clima atual + dia da semana + histórico do usuário
+
+### Saudação dinâmica por horário
+- 05h–11h59: "Bom dia, [nome]! ☀️ Que tal começar bem o dia?"
+- 12h–14h59: "Boa tarde, [nome]! 🌤️ Hora de explorar?"
+- 15h–17h59: "Boa tarde! ☁️ A cidade está esperando por você"
+- 18h–21h59: "Boa noite, [nome]! 🌅 Noite perfeita para..."
+- 22h–04h59: "Ainda acordado? 🌙 Confira o que está aberto agora"
+
+### Seções dinâmicas da Home por contexto
+
+**Manhã (05h–11h):**
+1. Cafés e cafeterias abertos agora → carousel de cards
+2. "Comece o dia com um roteiro curto" → sugestão de 2h
+3. Clima do dia + dica ("Dia ensolarado — ótimo para praia!")
+4. Pontos turísticos com menor fila de manhã
+
+**Tarde (12h–17h):**
+1. Melhores restaurantes para almoço → abertos agora
+2. Atividades populares agora → com indicador de lotação
+3. "Continue seu roteiro" → se tiver trip ativa
+4. Pontos turísticos próximos de fechar hoje (urgência)
+
+**Noite (18h–23h):**
+1. Restaurantes para jantar → abertos, por culinária
+2. Bares e vida noturna → com horário de pico
+3. Eventos acontecendo agora na cidade
+4. "O que fazer amanhã?" → preview do próximo dia do roteiro
+
+**Fim de semana:**
+- Adicionar seção "Passeio do fim de semana" com roteiros de 1 dia
+- Destacar feiras, mercados e eventos especiais
+
+**Clima ruim (chuva/frio):**
+- Esconder sugestões de praia/trilha
+- Destacar: museus, teatros, shopping, restaurantes cobertos
+- Souvi proativa: "Parece que vai chover hoje. 
+  Que tal um roteiro em lugares cobertos?"
+
+### Souvi Proactive Messages
+Card fixo no topo da Home (descartável, aparece 1x/dia):
+- Baseado em: clima + hora + dia da semana + preferências + trip ativa
+- Exemplos:
+  "🌊 Vento favorável hoje para stand-up em Ponta Negra!"
+  "🍤 O mercado de artesanato abre em 30 minutos — 
+   fica a 1.2km de você"
+  "📸 Pôr do sol em Genipabu hoje às 17h42. 
+   Vale o passeio?"
+  "💡 Você ainda não visitou o Forte dos Reis Magos — 
+   está na sua lista há 3 dias!"

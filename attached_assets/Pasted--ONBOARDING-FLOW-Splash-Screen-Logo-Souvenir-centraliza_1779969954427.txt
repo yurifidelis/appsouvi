@@ -1,0 +1,72 @@
+---
+
+## ONBOARDING FLOW
+
+### Splash Screen
+- Logo Souvenir centralizado com animação de entrada (fade + scale)
+- Verifica sessão Supabase automaticamente:
+  - Sessão ativa → vai direto para Home
+  - Sem sessão → vai para Onboarding
+
+### Slides de Onboarding (3 telas, swipeable)
+Slide 1: "Descubra sua cidade como nunca"
+- Ilustração: mapa animado com pins pulsando
+- Texto: "Roteiros, pontos turísticos e restaurantes 
+  personalizados para você"
+
+Slide 2: "Sua IA de viagem pessoal"
+- Ilustração: chat com Souvi mostrando card de lugar
+- Texto: "Converse com a Souvi e planeje 
+  sua viagem em segundos"
+
+Slide 3: "Funciona offline também"
+- Ilustração: telefone com sinal cortado mas mapa visível
+- Texto: "Baixe a cidade e navegue sem 
+  precisar de internet"
+
+Botões: [Pular] no top right | [Próximo →] | no último slide: [Começar →]
+
+### Quiz de Preferências Iniciais (pós-cadastro, 4 perguntas rápidas)
+
+Pergunta 1: "Como você está viajando?"
+[Sozinho] [Em casal] [Com a família] [Em grupo]
+
+Pergunta 2: "O que mais te interessa?"
+(multi-select chips)
+[Praias] [Gastronomia] [História] [Natureza] 
+[Vida noturna] [Aventura] [Museus] [Compras]
+
+Pergunta 3: "Qual é seu estilo de roteiro?"
+[Intenso — ver tudo] [Equilibrado] [Relaxado — sem pressa]
+
+Pergunta 4: "Qual sua moeda de origem?"
+(seletor de país/moeda — padrão: BRL se device PT-BR)
+
+Salvar no perfil Supabase → usado pela Souvi IA para 
+personalizar todas as recomendações desde o primeiro acesso.
+
+### Empty States (para cada tela sem conteúdo)
+- Favoritos vazios: ilustração + "Nenhum lugar salvo ainda — 
+  explore e toque o coração para salvar"
+- Trips vazias: "Crie seu primeiro roteiro — 
+  a Souvi te ajuda a planejar em minutos"
+- Chat vazio: avatar da Souvi + "Olá! Pergunte qualquer coisa 
+  sobre [cidade detectada]. Estou aqui para ajudar!"
+- Sem internet: ícone de nuvem cortada + "Você está offline — 
+  mostrando conteúdo baixado anteriormente" + botão "Tentar novamente"
+- Nenhum resultado de busca: "Nada encontrado para '[query]' — 
+  tente outro termo ou pergunte para a Souvi"
+
+### Permissões — telas contextuais (peça no momento certo, nunca no launch)
+- Localização: peça ao abrir Explore pela primeira vez
+  → Card explicativo: "Para mostrar lugares perto de você, 
+    precisamos da sua localização"
+  → [Permitir localização] [Agora não]
+
+- Câmera: peça ao tentar usar OCR ou foto de perfil
+  → "Para traduzir textos com a câmera precisamos de acesso"
+
+- Notificações: peça após o usuário completar primeiro roteiro
+  → "Quer receber dicas da Souvi e alertas de câmbio?"
+  
+- Microfone: peça ao tocar no botão de voz no chat

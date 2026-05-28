@@ -1,15 +1,15 @@
 import {
-  DM_Sans_400Regular,
-  DM_Sans_500Medium,
-  DM_Sans_700Bold,
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_700Bold,
   useFonts as useDmSansFonts,
 } from "@expo-google-fonts/dm-sans";
 import {
-  Playfair_Display_700Bold,
+  PlayfairDisplay_700Bold,
   useFonts as usePlayfairFonts,
 } from "@expo-google-fonts/playfair-display";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -17,7 +17,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AppProvider } from "@/context/AppContext";
+import { AppProvider, useApp } from "@/context/AppContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -25,22 +25,35 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
 
 function RootLayoutNav() {
+  const router = useRouter();
+  const { hasCompletedOnboarding } = useApp();
+
+  useEffect(() => {
+    if (hasCompletedOnboarding === null) return;
+    if (!hasCompletedOnboarding) {
+      router.replace("/onboarding");
+    } else {
+      router.replace("/(tabs)");
+    }
+  }, [hasCompletedOnboarding]);
+
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
     </Stack>
   );
 }
 
 export default function RootLayout() {
   const [dmSansLoaded, dmSansError] = useDmSansFonts({
-    DM_Sans_400Regular,
-    DM_Sans_500Medium,
-    DM_Sans_700Bold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_700Bold,
   });
 
   const [playfairLoaded, playfairError] = usePlayfairFonts({
-    Playfair_Display_700Bold,
+    PlayfairDisplay_700Bold,
   });
 
   const fontsLoaded = dmSansLoaded && playfairLoaded;

@@ -32,6 +32,13 @@ interface EarnedBadge extends Badge {
   progress: number;
 }
 
+export interface UserPreferences {
+  travelStyle?: string;
+  interests?: string[];
+  pace?: string;
+  currency?: string;
+}
+
 interface AppContextType {
   user: UserState;
   earnedBadges: EarnedBadge[];
@@ -40,12 +47,15 @@ interface AppContextType {
   isOffline: boolean;
   accessibilityMode: boolean;
   language: string;
+  hasCompletedOnboarding: boolean | null;
+  userPreferences: UserPreferences;
   visitPlace: (placeId: string) => void;
   toggleFavoritePlace: (placeId: string) => void;
   toggleFavoriteRestaurant: (restaurantId: string) => void;
   toggleFavoriteItinerary: (itineraryId: string) => void;
   toggleAccessibility: () => void;
   setLanguage: (lang: string) => void;
+  completeOnboarding: (prefs: Record<string, string | string[]>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -108,6 +118,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isOffline, setIsOffline] = useState(false);
   const [accessibilityMode, setAccessibilityMode] = useState(false);
   const [language, setLanguageState] = useState("PT");
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<boolean | null>(null);
+  const [userPreferences, setUserPreferences] = useState<UserPreferences>({});
 
   useEffect(() => {
     loadSettings();
@@ -115,7 +127,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loadSettings = async () => {
     try {
-      const [favPlaces, favRestaurants, favItineraries, visited, accessibility, lang] =
+      const [favPlaces, favRestaurants, favItineraries, visited, accessibility, lang, onboarded, prefsRaw] =
         await Promise.all([
           AsyncStorage.getItem("favoritePlaces"),
           AsyncStorage.getItem("favoriteRestaurants"),
@@ -123,6 +135,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.getItem("visitedPlaces"),
           AsyncStorage.getItem("accessibilityMode"),
           AsyncStorage.getItem("language"),
+          AsyncStorage.getItem("hasCompletedOnboarding"),
+          AsyncStorage.getItem("userPreferences"),
         ]);
 
       setUser((prev) => ({
@@ -140,8 +154,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (accessibility) setAccessibilityMode(JSON.parse(accessibility));
       if (lang) setLanguageState(lang);
-    } catch {}
+      setHasCompletedOnboarding(onboarded === "true");
+      if (prefsRaw) setUserPreferences(JSON.parse(prefsRaw));
+    } catch {
+      setHasCompletedOnboarding(false);
+    }
   };
+
+  const completeOnboarding = useCallback(async (prefs: Record<string, string | string[]>) => {
+    const normalized: UserPreferences = {
+      travelStyle: prefs.travelStyle as string | undefined,
+      interests:   prefs.interests as string[] | undefined,
+      pace:        prefs.pace as string | undefined,
+      currency:    prefs.currency as string | undefined,
+    };
+    await Promise.all([
+      AsyncStorage.setItem("hasCompletedOnboarding", "true"),
+      AsyncStorage.setItem("userPreferences", JSON.stringify(normalized)),
+    ]);
+    setHasCompletedOnboarding(true);
+    setUserPreferences(normalized);
+  }, []);
 
   const visitPlace = useCallback((placeId: string) => {
     setUser((prev) => {
@@ -228,12 +261,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isOffline,
         accessibilityMode,
         language,
+        hasCompletedOnboarding,
+        userPreferences,
         visitPlace,
         toggleFavoritePlace,
         toggleFavoriteRestaurant,
         toggleFavoriteItinerary,
         toggleAccessibility,
         setLanguage,
+        completeOnboarding,
       }}
     >
       {children}
